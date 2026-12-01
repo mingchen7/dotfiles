@@ -84,3 +84,6 @@ alias gst='git status'
 # source $(brew --prefix autoenv)/activate.sh
 # AUTOENV_ENABLE_LEAVE=yes
 # AUTOENV_VIEWER=cat
+
+# context-shaver: proxy claude/codex through context-shaver (see mint pay-server/scripts/payins-foundations/context-shaver-bootstrap/README.md)
+_shaver_rc=$(mint-path-resolver -repo pay-server 2>/dev/null || true)/scripts/payins-foundations/context-shaver-bootstrap/shaver-env.sh; if [ -r "$_shaver_rc" ]; then . "$_shaver_rc"; fi; unset _shaver_rc  # context-shaver
