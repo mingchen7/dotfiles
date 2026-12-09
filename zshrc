@@ -80,6 +80,33 @@ alias gst='git status'
 [[ -x "$HOME/stripe/configs/bin/newbox" ]] && alias newbox="$HOME/stripe/configs/bin/newbox"
 [[ -x "$HOME/stripe/configs/bin/newdata" ]] && alias newdata="$HOME/stripe/configs/bin/newdata"
 
+# swmap [project|dir] [needs|view]: print an agent swarm's stacked-PR map; `needs` = just the review queue,
+# `view` = live view that redraws on change (for a side pane).
+# The arg is a project name under stripe/configs/projects, a project dir, or a swarm state dir.
+# No arg: the project you're cd'd into.
+swmap() {
+  local sub=map; [[ "${@[-1]}" == (needs|view) ]] && { sub="${@[-1]}"; set -- "${@[1,-2]}"; }
+  local projects="$HOME/stripe/configs/projects" arg="${1:-$PWD}" dir state
+  if [[ -d "$arg" ]]; then dir="${arg:A}"; else dir="$projects/$arg"; fi
+  if [[ -r "$dir/.run/run.json" ]]; then
+    state="$dir"
+  else
+    [[ "$dir" == "$projects"/* ]] && dir="$projects/${${dir#$projects/}%%/*}"   # inside a project → its root
+    local runs=("$dir"/*/.run/run.json(N.om))                           # newest swarm first
+    (( $#runs )) && state="${runs[1]%/.run/run.json}"
+  fi
+  if [[ -z "$state" ]]; then
+    echo "swmap: no swarm state dir under ${dir}. Projects with a swarm:" >&2
+    local r; for r in "$projects"/*/*/.run/run.json(N); do r="${r#$projects/}"; echo "  ${r%%/*}"; done | sort -u >&2
+    return 1
+  fi
+  case $sub in
+    map) "$HOME/.claude/skills/agent-swarm/scripts/swarm" map "$state" --print ;;
+    *)   "$HOME/.claude/skills/agent-swarm/scripts/swarm" "$sub" "$state" ;;
+  esac
+}
+(( $+functions[compdef] )) && compdef "_files -W $HOME/stripe/configs/projects -/" swmap
+
 # autoenv
 # source $(brew --prefix autoenv)/activate.sh
 # AUTOENV_ENABLE_LEAVE=yes
